@@ -1,90 +1,1262 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>مشغل طالب PRO</title>
-    
-    <!-- مكتبات الفيديو الاحترافية -->
-    <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
-    <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مكتب الغدير فون</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e5e9f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --price: #059669;
+      --price-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+    }
 
-    <style>
-        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; font-family: sans-serif; overflow: hidden; }
-        
-        /* تصميم زجاجي لمشروع Sarmad Al-Agha */
-        .glass-ui {
-            height: 100vh; display: flex; align-items: center; justify-content: center;
-            background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%);
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
 
-        .card {
-            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 35px; padding: 40px; backdrop-filter: blur(25px);
-            width: 85%; max-width: 380px; text-align: center;
-        }
+    input, textarea, select {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
 
-        .btn-stream {
-            background: linear-gradient(135deg, #6750a4, #904af9); color: white;
-            border: none; border-radius: 20px; padding: 20px; width: 100%; margin: 12px 0;
-            font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.3s;
-        }
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      touch-action: manipulation;
+      font-size: clamp(13px, 3.6vw, 15px);
+    }
 
-        #player-box {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #000; z-index: 9999;
-        }
+    .app {
+      width: 100%;
+      max-width: 680px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: clamp(10px, 3vw, 16px);
+      display: flex;
+      flex-direction: column;
+    }
 
-        .video-js { width: 100% !important; height: 100% !important; }
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fade 0.2s ease;
+    }
+    .screen.active { display: flex; }
 
-        .btn-close {
-            position: absolute; top: 30px; right: 20px; background: rgba(0,0,0,0.6);
-            color: white; border: 1px solid rgba(255,255,255,0.2); 
-            padding: 10px 20px; border-radius: 15px; z-index: 10000;
-        }
-    </style>
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* اختيار الواجهة */
+    .role-wrap {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .role-head {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .role-head h1 {
+      font-size: clamp(20px, 5.5vw, 25px);
+      font-weight: 800;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: clamp(11px, 3vw, 12px);
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--price);
+    }
+    .dot.off { background: var(--warn); }
+
+    .role-card {
+      padding: clamp(14px, 4vw, 20px);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .role-card:active { transform: scale(0.985); }
+    .role-card:hover { border-color: #cbd5e1; }
+    .role-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .role-icon.user {
+      background: var(--price-soft);
+      color: var(--price);
+    }
+    .role-card h3 { font-size: clamp(15px, 4.2vw, 17px); font-weight: 800; }
+
+    /* تسجيل / إنشاء الأدمن */
+    .auth-card {
+      margin: auto 0;
+      padding: 24px 18px;
+    }
+    .auth-card h2 {
+      font-size: clamp(17px, 4.8vw, 20px);
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .office-pill {
+      text-align: center;
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: clamp(14px, 4vw, 16px);
+      margin-bottom: 16px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .label {
+      display: block;
+      font-size: clamp(11px, 3vw, 12px);
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .input, select.input {
+      width: 100%;
+      min-height: 42px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: clamp(12.5px, 3.5vw, 14px);
+      font-weight: 600;
+      outline: none;
+    }
+    .input:focus, select.input:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      border: none;
+      font-size: clamp(13px, 3.6vw, 14px);
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .btn-xs {
+      min-height: 26px;
+      padding: 2px 8px;
+      width: auto;
+      font-size: 11px;
+      border-radius: 7px;
+      font-weight: 700;
+    }
+
+    /* الشريط العلوي */
+    .topbar {
+      display: grid;
+      grid-template-columns: 38px 1fr 38px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+    }
+    .topbar-title {
+      text-align: center;
+      font-size: clamp(14px, 4.2vw, 16px);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .search-wrap {
+      display: none;
+      margin-bottom: 10px;
+    }
+    .search-wrap.open { display: block; }
+
+    /* شريط البطاقات المتحرك كل 3 ثواني */
+    .slider-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .slider-track {
+      display: flex;
+      transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+      direction: ltr;
+    }
+    .slide-card {
+      min-width: 100%;
+      direction: rtl;
+      padding: clamp(14px, 4vw, 18px) 16px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .slide-1 { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+    .slide-2 { background: linear-gradient(135deg, #065f46, #059669); }
+    .slide-3 { background: linear-gradient(135deg, #334155, #0f172a); }
+    .slide-text h4 {
+      font-size: clamp(14px, 4vw, 16px);
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .slide-text p {
+      font-size: clamp(11px, 3vw, 12.5px);
+      opacity: 0.9;
+    }
+    .slide-emoji {
+      font-size: clamp(24px, 7vw, 32px);
+      flex-shrink: 0;
+    }
+    .slider-dots {
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+    }
+    .s-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.45);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .s-dot.active {
+      width: 16px;
+      border-radius: 99px;
+      background: #ffffff;
+    }
+
+    /* شبكة بطاقات المستخدم (عمودين) */
+    .list-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(11px, 3vw, 12px);
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 4px 8px;
+    }
+    .user-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(8px, 2.4vw, 12px);
+      padding-bottom: 24px;
+    }
+    .grid-card {
+      padding: clamp(10px, 3vw, 14px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .tag {
+      font-size: clamp(9.5px, 2.6vw, 10.5px);
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+    .tag.type {
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .grid-name {
+      font-size: clamp(13px, 3.8vw, 15px);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .grid-specs {
+      font-size: clamp(11px, 3vw, 12px);
+      color: var(--muted);
+      overflow-wrap: break-word;
+    }
+    .grid-note {
+      font-size: clamp(10.5px, 2.8vw, 11.5px);
+      color: var(--warn);
+      font-weight: 600;
+      overflow-wrap: break-word;
+    }
+    .grid-price {
+      text-align: center;
+      font-size: clamp(13px, 3.8vw, 15px);
+      font-weight: 800;
+      color: var(--price);
+      background: var(--price-soft);
+      padding: 5px 6px;
+      border-radius: 10px;
+      width: 100%;
+      overflow-wrap: break-word;
+    }
+
+    /* أزرار التصدير */
+    .export-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .export-btn {
+      min-height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: clamp(11px, 3vw, 12px);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* نموذج الإضافة */
+    .form-card {
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .full { grid-column: 1 / -1; }
+
+    /* جدول الأدمن الأفقي المزدوج */
+    .admin-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 6px;
+      margin-bottom: 24px;
+    }
+    .admin-h-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(10.5px, 2.8vw, 12px);
+      min-width: 560px;
+    }
+    .admin-h-table th, .admin-h-table td {
+      border: 1px solid var(--border);
+      padding: 7px 6px;
+      text-align: center;
+      vertical-align: middle;
+      overflow-wrap: break-word;
+    }
+    .admin-h-table th {
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .admin-h-table tr:nth-child(even) td {
+      background: var(--surface-soft);
+    }
+    .admin-h-table td.divider-col,
+    .admin-h-table th.divider-col {
+      border-left: 2px solid #94a3b8;
+    }
+    .td-price {
+      font-weight: 800;
+      color: var(--price);
+      white-space: nowrap;
+    }
+    .td-actions {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* قالب التصدير */
+    #printable-sheet-wrapper {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 960px;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 26px;
+      direction: rtl;
+      z-index: -1;
+    }
+    .sheet-header {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .sheet-header h2 { font-size: 24px; font-weight: 800; }
+    .sheet-header p { font-size: 13px; color: #64748b; margin-top: 4px; }
+    .sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .sheet-table th, .sheet-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 9px;
+      text-align: center;
+    }
+    .sheet-table th {
+      background: #0f172a;
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .sheet-table tr:nth-child(even) td { background: #f8fafc; }
+
+    /* إشعار */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+      transition: transform 0.22s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
 </head>
 <body>
 
-<div class="glass-ui">
-    <div class="card">
-        <h2 style="color: white; margin-bottom: 30px;">مشغل طالب 2026</h2>
-        <button class="btn-stream" onclick="playNow('https://shd-gcp-live.edgenextcdn.net/live/bitmovin-mbc-iraq/e38c44b1b43474e1c39cb5b90203691e/index.m3u8?aws.manifestfilter=video_height:144-720;video_co')">
-            تشغيل MBC Iraq
-        </button>
+  <div class="app">
+
+    <!-- 1. واجهة اختيار الواجهة مباشرة (مع مزامنة في الخلفية) -->
+    <section id="screen-role" class="screen active">
+      <div class="role-wrap">
+        <div class="role-head">
+          <h1>مكتب الغدير فون</h1>
+          <div class="status-pill">
+            <span id="net-dot" class="dot"></span>
+            <span id="net-text">متصل</span>
+          </div>
+        </div>
+
+        <div class="role-card card" onclick="openUserView()">
+          <div class="role-icon user">📱</div>
+          <h3>واجهة المستخدم</h3>
+        </div>
+
+        <div class="role-card card" onclick="openAdminGate()">
+          <div class="role-icon">🔐</div>
+          <h3>واجهة الأدمن</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. شاشة دخول / إنشاء الأدمن -->
+    <section id="screen-admin-auth" class="screen">
+      <div class="auth-card card">
+        <h2 id="auth-title">إعداد الأدمن</h2>
+        <div class="office-pill">مكتب الغدير فون</div>
+
+        <div class="field">
+          <label class="label">رمز الدخول</label>
+          <input id="input-admin-pin" type="password" inputmode="numeric" class="input" placeholder="••••" />
+        </div>
+
+        <button id="btn-auth-submit" class="btn" onclick="submitAdminAuth()">إنشاء</button>
+        <button class="btn btn-ghost" onclick="showScreen('screen-role')">رجوع</button>
+      </div>
+    </section>
+
+    <!-- 3. واجهة المستخدم -->
+    <section id="screen-user" class="screen">
+      <div class="topbar card">
+        <button class="icon-btn" onclick="showScreen('screen-role')" aria-label="رجوع">➜</button>
+        <div class="topbar-title">مكتب الغدير فون</div>
+        <button class="icon-btn" onclick="toggleSearch('user-search-wrap', 'user-search-input')" aria-label="بحث">🔍</button>
+      </div>
+
+      <div id="user-search-wrap" class="search-wrap">
+        <input id="user-search-input" type="text" class="input" placeholder="ابحث..." oninput="renderUserList()" />
+      </div>
+
+      <div class="slider-wrap">
+        <div id="slider-track" class="slider-track">
+          <div class="slide-card slide-1">
+            <div class="slide-text">
+              <h4>مكتب الغدير فون</h4>
+              <p>أحدث أسعار الموبايلات والتابلت</p>
+            </div>
+            <div class="slide-emoji">📱</div>
+          </div>
+          <div class="slide-card slide-2">
+            <div class="slide-text">
+              <h4>تحديث فوري للأسعار</h4>
+              <p>دقة في المواصفات والأسعار بالدينار</p>
+            </div>
+            <div class="slide-emoji">⚡</div>
+          </div>
+          <div class="slide-card slide-3">
+            <div class="slide-text">
+              <h4>ضمان وأصالة</h4>
+              <p>أجهزة أصلية بأفضل الأسعار</p>
+            </div>
+            <div class="slide-emoji">✨</div>
+          </div>
+        </div>
+        <div class="slider-dots">
+          <span class="s-dot active"></span>
+          <span class="s-dot"></span>
+          <span class="s-dot"></span>
+        </div>
+      </div>
+
+      <div class="list-meta">
+        <span id="user-count">0 جهاز</span>
+      </div>
+
+      <div id="user-phone-list" class="user-grid"></div>
+    </section>
+
+    <!-- 4. واجهة الأدمن -->
+    <section id="screen-admin" class="screen">
+      <div class="topbar card">
+        <button class="icon-btn" onclick="showScreen('screen-role')" aria-label="رجوع">➜</button>
+        <div class="topbar-title">مكتب الغدير فون</div>
+        <button class="icon-btn" onclick="toggleSearch('admin-search-wrap', 'admin-search-input')" aria-label="بحث">🔍</button>
+      </div>
+
+      <div class="export-bar">
+        <button class="export-btn" onclick="exportToExcel()">📊 Excel</button>
+        <button class="export-btn" onclick="exportToImage()">🖼️ صورة</button>
+        <button class="export-btn" onclick="exportToPDF()">📄 PDF</button>
+      </div>
+
+      <div id="admin-search-wrap" class="search-wrap">
+        <input id="admin-search-input" type="text" class="input" placeholder="ابحث..." oninput="renderAdminList()" />
+      </div>
+
+      <div class="form-card card">
+        <div class="form-grid">
+          <input id="form-id" type="hidden" />
+
+          <div>
+            <label class="label">الشركة</label>
+            <select id="form-brand" class="input">
+              <option value="Samsung">Samsung</option>
+              <option value="Apple">Apple</option>
+              <option value="Redmi">Redmi</option>
+              <option value="POCO">POCO</option>
+              <option value="Realme">Realme</option>
+              <option value="Infinix">Infinix</option>
+              <option value="Honor">Honor</option>
+              <option value="Tecno">Tecno</option>
+              <option value="Oppo">Oppo</option>
+              <option value="Vivo">Vivo</option>
+              <option value="Huawei">Huawei</option>
+              <option value="Motorola">Motorola</option>
+              <option value="OnePlus">OnePlus</option>
+              <option value="Google Pixel">Google Pixel</option>
+              <option value="Nokia">Nokia</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label">النوع</label>
+            <select id="form-type" class="input">
+              <option value="Phone">Phone</option>
+              <option value="TAB">TAB</option>
+            </select>
+          </div>
+
+          <div class="full">
+            <label class="label">اسم الجهاز</label>
+            <input id="form-model" type="text" class="input" placeholder="مثال: A16" />
+          </div>
+
+          <div>
+            <label class="label">الرام</label>
+            <select id="form-ram" class="input">
+              <option value="رام 4">رام 4</option>
+              <option value="رام 6">رام 6</option>
+              <option value="رام 8">رام 8</option>
+              <option value="رام 12">رام 12</option>
+              <option value="رام 16">رام 16</option>
+              <option value="—">بدون</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label">الذاكرة</label>
+            <select id="form-storage" class="input">
+              <option value="ذاكرة 64">ذاكرة 64</option>
+              <option value="ذاكرة 128">ذاكرة 128</option>
+              <option value="ذاكرة 256">ذاكرة 256</option>
+              <option value="ذاكرة 512">ذاكرة 512</option>
+              <option value="ذاكرة 1 TB">ذاكرة 1 TB</option>
+              <option value="—">بدون</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="label">السعر (دينار)</label>
+            <input id="form-price" type="number" inputmode="numeric" class="input" placeholder="0" />
+          </div>
+
+          <div>
+            <label class="label">ملاحظة</label>
+            <input id="form-note" type="text" class="input" placeholder="اختياري" />
+          </div>
+
+          <button id="btn-save-item" class="btn full" onclick="savePhoneItem()">إضافة</button>
+        </div>
+      </div>
+
+      <div class="list-meta">
+        <span id="admin-count">0 جهاز</span>
+      </div>
+
+      <div class="admin-table-wrap card">
+        <table class="admin-h-table">
+          <thead>
+            <tr>
+              <th>اسم شركة</th>
+              <th>الذاكرة والرام</th>
+              <th class="divider-col">السعر</th>
+              <th>اسم شركة</th>
+              <th>الذاكرة والرام</th>
+              <th>السعر</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- قالب التصدير -->
+  <div id="printable-sheet-wrapper">
+    <div class="sheet-header">
+      <h2 id="sheet-office-title">مكتب الغدير فون</h2>
+      <p id="sheet-date-info"></p>
     </div>
-</div>
+    <table class="sheet-table">
+      <thead>
+        <tr>
+          <th>الشركة</th>
+          <th>النوع</th>
+          <th>اسم الجهاز</th>
+          <th>الرام</th>
+          <th>الذاكرة</th>
+          <th>السعر (دينار)</th>
+          <th>ملاحظة</th>
+        </tr>
+      </thead>
+      <tbody id="sheet-table-body"></tbody>
+    </table>
+  </div>
 
-<div id="player-box">
-    <div class="btn-close" onclick="stopNow()">إغلاق ✕</div>
-    <video id="pro-player" class="video-js vjs-big-play-centered" playsinline></video>
-</div>
+  <div id="toast" class="toast"></div>
 
-<script>
-    var vPlayer = videojs('pro-player', {
-        controls: true,
-        fluid: true,
-        html5: { hls: { overrideNative: true } }
+  <script>
+    const OFFICE_NAME = 'مكتب الغدير فون';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyaG8I2wG6CXwAGvon623WmFaw3sYCaMEmY3hJXXrw-EgWvDsMcOUaVmmPqVscEh65Vxw/exec';
+    const STORAGE_KEY = 'mobile_prices_app_v4';
+
+    let appState = {
+      config: { officeName: OFFICE_NAME, adminPin: '', lastUpdated: '' },
+      prices: [],
+      isOnline: navigator.onLine
+    };
+
+    let slideIndex = 0;
+    let sliderTimer = null;
+
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && ['u', 's', 'c'].includes(e.key.toLowerCase())) {
+        const tag = document.activeElement.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') e.preventDefault();
+      }
     });
 
-    function playNow(url) {
-        document.getElementById('player-box').style.display = 'block';
-        vPlayer.src({
-            src: url,
-            type: 'application/x-mpegURL'
-        });
-        vPlayer.play().catch(function() {
-            vPlayer.muted(true);
-            vPlayer.play();
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'screen-user') startSlider();
+      else stopSlider();
+    }
+
+    function startSlider() {
+      stopSlider();
+      sliderTimer = setInterval(() => {
+        const track = document.getElementById('slider-track');
+        const dots = document.querySelectorAll('.s-dot');
+        if (!track) return;
+        slideIndex = (slideIndex + 1) % 3;
+        track.style.transform = `translateX(-${slideIndex * 100}%)`;
+        dots.forEach((d, i) => d.classList.toggle('active', i === slideIndex));
+      }, 3000);
+    }
+
+    function stopSlider() {
+      if (sliderTimer) {
+        clearInterval(sliderTimer);
+        sliderTimer = null;
+      }
+    }
+
+    function formatIQD(num) {
+      return Math.round(Number(num) || 0).toLocaleString('en-US');
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.config) appState.config = { ...parsed.config, officeName: OFFICE_NAME };
+          if (Array.isArray(parsed.prices)) appState.prices = parsed.prices;
+        }
+      } catch (e) {}
+    }
+
+    function saveLocal() {
+      appState.config.officeName = OFFICE_NAME;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        config: appState.config,
+        prices: appState.prices
+      }));
+    }
+
+    function updateNetBadge() {
+      const dot = document.getElementById('net-dot');
+      const text = document.getElementById('net-text');
+      if (appState.isOnline) {
+        dot.classList.remove('off');
+        text.textContent = 'متصل';
+      } else {
+        dot.classList.add('off');
+        text.textContent = 'بدون إنترنت';
+      }
+    }
+
+    // مزامنة في الخلفية بدون أي شاشة انتظار أو تعطيل لواجهة الاختيار
+    function syncInBackground() {
+      loadLocal();
+      updateNetBadge();
+
+      const isConfigured = SCRIPT_URL && !SCRIPT_URL.includes('PUT_YOUR_SCRIPT_ID_HERE');
+      if (!isConfigured || !navigator.onLine) {
+        appState.isOnline = false;
+        updateNetBadge();
+        return;
+      }
+
+      fetch(`${SCRIPT_URL}?action=getAll&t=${Date.now()}`, { cache: 'no-store' })
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.status === 'success') {
+            if (data.config) appState.config = { ...data.config, officeName: OFFICE_NAME };
+            if (Array.isArray(data.prices)) appState.prices = data.prices;
+            saveLocal();
+            appState.isOnline = true;
+            updateNetBadge();
+            if (document.getElementById('screen-user').classList.contains('active')) renderUserList();
+            if (document.getElementById('screen-admin').classList.contains('active')) renderAdminList();
+          }
+        })
+        .catch(() => {
+          appState.isOnline = false;
+          updateNetBadge();
         });
     }
 
-    function stopNow() {
-        vPlayer.pause();
-        vPlayer.reset();
-        document.getElementById('player-box').style.display = 'none';
+    function backgroundSyncSilent() {
+      saveLocal();
+      const isConfigured = SCRIPT_URL && !SCRIPT_URL.includes('PUT_YOUR_SCRIPT_ID_HERE');
+      if (!isConfigured || !navigator.onLine) return;
+
+      fetch(`${SCRIPT_URL}?action=saveAll`, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          config: { ...appState.config, officeName: OFFICE_NAME },
+          prices: appState.prices
+        })
+      }).catch(() => {});
     }
-</script>
+
+    function openAdminGate() {
+      const hasPin = Boolean(appState.config.adminPin);
+      document.getElementById('input-admin-pin').value = '';
+      document.getElementById('auth-title').textContent = hasPin ? 'دخول الأدمن' : 'إعداد رمز الأدمن';
+      document.getElementById('btn-auth-submit').textContent = hasPin ? 'دخول' : 'إنشاء';
+      showScreen('screen-admin-auth');
+    }
+
+    function submitAdminAuth() {
+      const hasPin = Boolean(appState.config.adminPin);
+      const pin = document.getElementById('input-admin-pin').value.trim();
+
+      if (!hasPin) {
+        if (!pin) {
+          showToast('أدخل رمز الدخول');
+          return;
+        }
+        appState.config = {
+          officeName: OFFICE_NAME,
+          adminPin: pin,
+          lastUpdated: new Date().toISOString()
+        };
+        backgroundSyncSilent();
+        openAdminDashboard();
+      } else {
+        if (pin !== String(appState.config.adminPin)) {
+          showToast('الرمز غير صحيح');
+          return;
+        }
+        openAdminDashboard();
+      }
+    }
+
+    function openAdminDashboard() {
+      renderAdminList();
+      showScreen('screen-admin');
+    }
+
+    function openUserView() {
+      renderUserList();
+      showScreen('screen-user');
+    }
+
+    function toggleSearch(wrapId, inputId) {
+      const wrap = document.getElementById(wrapId);
+      wrap.classList.toggle('open');
+      if (wrap.classList.contains('open')) {
+        document.getElementById(inputId).focus();
+      } else {
+        document.getElementById(inputId).value = '';
+        renderUserList();
+        renderAdminList();
+      }
+    }
+
+    function matchesQuery(item, q) {
+      if (!q) return true;
+      return `${item.brand} ${item.deviceType} ${item.model} ${item.ram} ${item.storage} ${item.note}`
+        .toLowerCase()
+        .includes(q);
+    }
+
+    function formatSpecsLine(item) {
+      const parts = [];
+      if (item.ram && item.ram !== '—') parts.push(item.ram);
+      if (item.storage && item.storage !== '—') parts.push(item.storage);
+      return parts.join(' • ') || '—';
+    }
+
+    function renderUserList() {
+      const q = (document.getElementById('user-search-input').value || '').trim().toLowerCase();
+      const filtered = appState.prices.filter(item => matchesQuery(item, q));
+      document.getElementById('user-count').textContent = `${filtered.length} جهاز`;
+
+      const container = document.getElementById('user-phone-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty card">لا توجد أجهزة</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="grid-card card">
+          <div>
+            <div class="tags">
+              <span class="tag">${escapeHtml(item.brand)}</span>
+              <span class="tag type">${escapeHtml(item.deviceType || 'Phone')}</span>
+            </div>
+            <div class="grid-name">${escapeHtml(item.model)}</div>
+            <div class="grid-specs">${escapeHtml(formatSpecsLine(item))}</div>
+            ${item.note ? `<div class="grid-note">${escapeHtml(item.note)}</div>` : ''}
+          </div>
+          <div class="grid-price">${formatIQD(item.price)} د.ع</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminList() {
+      const q = (document.getElementById('admin-search-input').value || '').trim().toLowerCase();
+      const filtered = appState.prices.filter(item => matchesQuery(item, q));
+      document.getElementById('admin-count').textContent = `${filtered.length} جهاز`;
+
+      const tbody = document.getElementById('admin-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty">لا توجد أجهزة</td></tr>`;
+        return;
+      }
+
+      let rowsHtml = '';
+      for (let i = 0; i < filtered.length; i += 2) {
+        const a = filtered[i];
+        const b = filtered[i + 1];
+
+        const cellA = `
+          <td><strong>${escapeHtml(a.brand)}</strong><br>${escapeHtml(a.model)}</td>
+          <td>${escapeHtml(formatSpecsLine(a))}${a.note ? `<br><small style="color:#d97706;">${escapeHtml(a.note)}</small>` : ''}</td>
+          <td class="divider-col">
+            <div class="td-price">${formatIQD(a.price)}</div>
+            <div class="td-actions">
+              <button class="btn btn-soft btn-xs" onclick="editPhone('${a.id}')">تعديل</button>
+              <button class="btn btn-danger-soft btn-xs" onclick="deletePhone('${a.id}')">حذف</button>
+            </div>
+          </td>
+        `;
+
+        const cellB = b ? `
+          <td><strong>${escapeHtml(b.brand)}</strong><br>${escapeHtml(b.model)}</td>
+          <td>${escapeHtml(formatSpecsLine(b))}${b.note ? `<br><small style="color:#d97706;">${escapeHtml(b.note)}</small>` : ''}</td>
+          <td>
+            <div class="td-price">${formatIQD(b.price)}</div>
+            <div class="td-actions">
+              <button class="btn btn-soft btn-xs" onclick="editPhone('${b.id}')">تعديل</button>
+              <button class="btn btn-danger-soft btn-xs" onclick="deletePhone('${b.id}')">حذف</button>
+            </div>
+          </td>
+        ` : `<td>—</td><td>—</td><td>—</td>`;
+
+        rowsHtml += `<tr>${cellA}${cellB}</tr>`;
+      }
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    function savePhoneItem() {
+      const id = document.getElementById('form-id').value;
+      const brand = document.getElementById('form-brand').value;
+      const deviceType = document.getElementById('form-type').value;
+      const model = document.getElementById('form-model').value.trim();
+      const ram = document.getElementById('form-ram').value;
+      const storage = document.getElementById('form-storage').value;
+      const price = Math.round(Number(document.getElementById('form-price').value) || 0);
+      const note = document.getElementById('form-note').value.trim();
+
+      if (!model || !price) {
+        showToast('أدخل اسم الجهاز والسعر');
+        return;
+      }
+
+      const now = new Date().toISOString();
+      const isEdit = Boolean(id);
+
+      if (isEdit) {
+        const idx = appState.prices.findIndex(p => String(p.id) === String(id));
+        if (idx !== -1) {
+          appState.prices[idx] = { id, brand, deviceType, model, ram, storage, note, price, updatedAt: now };
+        }
+      } else {
+        appState.prices.unshift({
+          id: String(Date.now()),
+          brand,
+          deviceType,
+          model,
+          ram,
+          storage,
+          note,
+          price,
+          updatedAt: now
+        });
+      }
+
+      appState.config.lastUpdated = now;
+      clearFormKeepBrand();
+      renderAdminList();
+      showToast(isEdit ? 'تم التعديل' : 'تم الاضافة');
+      backgroundSyncSilent();
+    }
+
+    function editPhone(id) {
+      const item = appState.prices.find(p => String(p.id) === String(id));
+      if (!item) return;
+      document.getElementById('form-id').value = item.id;
+      document.getElementById('form-brand').value = item.brand || 'Samsung';
+      document.getElementById('form-type').value = item.deviceType || 'Phone';
+      document.getElementById('form-model').value = item.model || '';
+      document.getElementById('form-ram').value = item.ram || 'رام 4';
+      document.getElementById('form-storage').value = item.storage || 'ذاكرة 64';
+      document.getElementById('form-price').value = item.price || '';
+      document.getElementById('form-note').value = item.note || '';
+      document.getElementById('btn-save-item').textContent = 'حفظ التعديل';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deletePhone(id) {
+      appState.prices = appState.prices.filter(p => String(p.id) !== String(id));
+      appState.config.lastUpdated = new Date().toISOString();
+      renderAdminList();
+      showToast('تم الحذف');
+      backgroundSyncSilent();
+    }
+
+    function clearFormKeepBrand() {
+      document.getElementById('form-id').value = '';
+      document.getElementById('form-model').value = '';
+      document.getElementById('form-price').value = '';
+      document.getElementById('form-note').value = '';
+      document.getElementById('btn-save-item').textContent = 'إضافة';
+    }
+
+    function buildPrintableTable() {
+      document.getElementById('sheet-office-title').textContent = OFFICE_NAME;
+      const d = new Date();
+      document.getElementById('sheet-date-info').textContent =
+        `${d.getFullYear()} / ${d.getMonth() + 1} / ${d.getDate()}`;
+
+      document.getElementById('sheet-table-body').innerHTML = appState.prices.map(item => `
+        <tr>
+          <td>${escapeHtml(item.brand)}</td>
+          <td>${escapeHtml(item.deviceType || 'Phone')}</td>
+          <td>${escapeHtml(item.model)}</td>
+          <td>${escapeHtml(item.ram || '—')}</td>
+          <td>${escapeHtml(item.storage || '—')}</td>
+          <td>${formatIQD(item.price)}</td>
+          <td>${escapeHtml(item.note || '—')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportToExcel() {
+      const rowsHtml = appState.prices.map(item => `
+        <tr>
+          <td>${escapeHtml(item.brand)}</td>
+          <td>${escapeHtml(item.deviceType || 'Phone')}</td>
+          <td>${escapeHtml(item.model)}</td>
+          <td>${escapeHtml(item.ram || '')}</td>
+          <td>${escapeHtml(item.storage || '')}</td>
+          <td>${Math.round(Number(item.price) || 0)}</td>
+          <td>${escapeHtml(item.note || '')}</td>
+        </tr>
+      `).join('');
+
+      const excelTemplate = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="UTF-8"></head>
+        <body>
+          <table border="1" style="border-collapse:collapse; direction:rtl; font-family:Cairo, Arial;">
+            <tr>
+              <th colspan="7" style="background:#0f172a; color:#ffffff; font-size:16px; padding:10px;">${OFFICE_NAME}</th>
+            </tr>
+            <tr style="background:#f1f5f9; font-weight:bold;">
+              <th>الشركة</th>
+              <th>النوع</th>
+              <th>اسم الجهاز</th>
+              <th>الرام</th>
+              <th>الذاكرة</th>
+              <th>السعر (دينار)</th>
+              <th>ملاحظة</th>
+            </tr>
+            ${rowsHtml}
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff' + excelTemplate], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${OFFICE_NAME}.xls`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل Excel');
+    }
+
+    async function exportToImage() {
+      buildPrintableTable();
+      const target = document.getElementById('printable-sheet-wrapper');
+      try {
+        const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#ffffff' });
+        const link = document.createElement('a');
+        link.download = `${OFFICE_NAME}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('تم تنزيل الصورة');
+      } catch (e) {
+        showToast('تعذر التصدير');
+      }
+    }
+
+    async function exportToPDF() {
+      buildPrintableTable();
+      const target = document.getElementById('printable-sheet-wrapper');
+      try {
+        const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#ffffff' });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const w = pdf.internal.pageSize.getWidth() - 16;
+        const h = (canvas.height * w) / canvas.width;
+        const pageH = pdf.internal.pageSize.getHeight() - 16;
+
+        let left = h;
+        let pos = 8;
+        pdf.addImage(imgData, 'PNG', 8, pos, w, h);
+        left -= pageH;
+
+        while (left > 0) {
+          pos = left - h + 8;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 8, pos, w, h);
+          left -= pageH;
+        }
+
+        pdf.save(`${OFFICE_NAME}.pdf`);
+        showToast('تم تنزيل PDF');
+      } catch (e) {
+        showToast('تعذر التصدير');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => syncInBackground());
+    window.addEventListener('online', () => { appState.isOnline = true; updateNetBadge(); syncInBackground(); });
+    window.addEventListener('offline', () => { appState.isOnline = false; updateNetBadge(); });
+  </script>
 </body>
 </html>
