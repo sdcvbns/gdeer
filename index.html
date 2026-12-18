@@ -285,7 +285,8 @@
     .slide-card {
       min-width: 100%;
       direction: rtl;
-      padding: clamp(14px, 4vw, 18px) 16px;
+      padding: clamp(20px, 5.5vw, 26px) 18px;
+      min-height: clamp(104px, 28vw, 128px);
       color: #fff;
       display: flex;
       align-items: center;
@@ -296,21 +297,21 @@
     .slide-2 { background: linear-gradient(135deg, #065f46, #059669); }
     .slide-3 { background: linear-gradient(135deg, #334155, #0f172a); }
     .slide-text h4 {
-      font-size: clamp(14px, 4vw, 16px);
+      font-size: clamp(17px, 5vw, 20px);
       font-weight: 800;
       margin-bottom: 2px;
     }
     .slide-text p {
-      font-size: clamp(11px, 3vw, 12.5px);
+      font-size: clamp(12px, 3.4vw, 14px);
       opacity: 0.9;
     }
     .slide-emoji {
-      font-size: clamp(24px, 7vw, 32px);
+      font-size: clamp(32px, 9vw, 42px);
       flex-shrink: 0;
     }
     .slider-dots {
       position: absolute;
-      bottom: 7px;
+      bottom: 9px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
@@ -328,6 +329,27 @@
       border-radius: 99px;
       background: #ffffff;
     }
+
+    /* شرائح الأجهزة */
+    .slide-tags { display: flex; gap: 5px; margin-bottom: 5px; }
+    .slide-tags span {
+      font-size: clamp(10px, 2.8vw, 11.5px);
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.2);
+    }
+    .slide-price {
+      flex-shrink: 0;
+      text-align: center;
+      font-size: clamp(18px, 5.4vw, 23px);
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.2);
+      white-space: nowrap;
+    }
+    .slide-price small { display: block; font-size: 11.5px; font-weight: 700; opacity: 0.9; }
 
     /* شبكة بطاقات المستخدم (عمودين) */
     .list-meta {
@@ -454,14 +476,17 @@
       overflow-wrap: break-word;
     }
     .admin-h-table th {
-      background: #0f172a;
-      color: #fff;
+      background: #dbe7fb;
+      color: #1e3a8a;
       font-weight: 700;
       white-space: nowrap;
     }
-    .admin-h-table tr:nth-child(even) td {
-      background: var(--surface-soft);
-    }
+    .admin-h-table td:nth-child(3n+1) { background: #f3f7ff; }
+    .admin-h-table td:nth-child(3n+2) { background: #fffcee; }
+    .admin-h-table td:nth-child(3n)   { background: #f0fbf5; }
+    .admin-h-table tr:nth-child(even) td:nth-child(3n+1) { background: #e6eefc; }
+    .admin-h-table tr:nth-child(even) td:nth-child(3n+2) { background: #fff6d6; }
+    .admin-h-table tr:nth-child(even) td:nth-child(3n)   { background: #e0f5ea; }
     .admin-h-table td.divider-col,
     .admin-h-table th.divider-col {
       border-left: 2px solid #94a3b8;
@@ -518,11 +543,41 @@
       text-align: center;
     }
     .sheet-table th {
-      background: #0f172a;
-      color: #ffffff;
+      background: #dbe7fb;
+      color: #1e3a8a;
       font-weight: 800;
     }
-    .sheet-table tr:nth-child(even) td { background: #f8fafc; }
+    .sheet-table tr:nth-child(odd) td { background: #f6f9ff; }
+    .sheet-table tr:nth-child(even) td { background: #fffbe9; }
+
+    /* جار التجهيز */
+    .prep-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .prep-overlay.show { display: flex; }
+    .prep-box {
+      padding: 24px 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .prep-text { font-size: 15px; font-weight: 800; }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     /* إشعار */
     .toast {
@@ -600,34 +655,8 @@
       </div>
 
       <div class="slider-wrap">
-        <div id="slider-track" class="slider-track">
-          <div class="slide-card slide-1">
-            <div class="slide-text">
-              <h4>مكتب الغدير فون</h4>
-              <p>أحدث أسعار الموبايلات والتابلت</p>
-            </div>
-            <div class="slide-emoji">📱</div>
-          </div>
-          <div class="slide-card slide-2">
-            <div class="slide-text">
-              <h4>تحديث فوري للأسعار</h4>
-              <p>دقة في المواصفات والأسعار بالدينار</p>
-            </div>
-            <div class="slide-emoji">⚡</div>
-          </div>
-          <div class="slide-card slide-3">
-            <div class="slide-text">
-              <h4>ضمان وأصالة</h4>
-              <p>أجهزة أصلية بأفضل الأسعار</p>
-            </div>
-            <div class="slide-emoji">✨</div>
-          </div>
-        </div>
-        <div class="slider-dots">
-          <span class="s-dot active"></span>
-          <span class="s-dot"></span>
-          <span class="s-dot"></span>
-        </div>
+        <div id="slider-track" class="slider-track"></div>
+        <div id="slider-dots" class="slider-dots"></div>
       </div>
 
       <div class="list-meta">
@@ -778,9 +807,16 @@
 
   <div id="toast" class="toast"></div>
 
+  <div id="prep-overlay" class="prep-overlay">
+    <div class="prep-box card">
+      <div class="spinner"></div>
+      <div class="prep-text">جار التجهيز...</div>
+    </div>
+  </div>
+
   <script>
     const OFFICE_NAME = 'مكتب الغدير فون';
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyaG8I2wG6CXwAGvon623WmFaw3sYCaMEmY3hJXXrw-EgWvDsMcOUaVmmPqVscEh65Vxw/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzdMEniPtL8QtjXtX_cyPDq52WWz8nm-RBhbNy0kMZ78NALTIOBSzUasxijgAChJuK0YA/exec';
     const STORAGE_KEY = 'mobile_prices_app_v4';
 
     let appState = {
@@ -815,15 +851,64 @@
       else stopSlider();
     }
 
+    const STATIC_SLIDES = [
+      { cls: 'slide-1', title: 'مكتب الغدير فون', text: 'أحدث أسعار الموبايلات والتابلت', emoji: '📱' },
+      { cls: 'slide-2', title: 'تحديث فوري للأسعار', text: 'دقة في المواصفات والأسعار بالدينار', emoji: '⚡' },
+      { cls: 'slide-3', title: 'ضمان وأصالة', text: 'أجهزة أصلية بأفضل الأسعار', emoji: '✨' }
+    ];
+    let slideCount = 3;
+    let sliderKey = '';
+
+    function staticSlideHtml(o) {
+      return `<div class="slide-card ${o.cls}">
+        <div class="slide-text"><h4>${o.title}</h4><p>${o.text}</p></div>
+        <div class="slide-emoji">${o.emoji}</div>
+      </div>`;
+    }
+
+    function renderSlider() {
+      const latest = appState.prices.slice(0, 8);
+      const key = JSON.stringify(latest.map(i => [i.id, i.price, i.model, i.updatedAt]));
+      if (key === sliderKey) return;
+      sliderKey = key;
+
+      const devSlides = latest.map((it, i) => `
+        <div class="slide-card slide-${(i + 1) % 3 + 1}">
+          <div class="slide-text">
+            <div class="slide-tags">
+              <span>${escapeHtml(it.brand)}</span>
+              <span>${escapeHtml(it.deviceType || 'Phone')}</span>
+            </div>
+            <h4>${escapeHtml(it.model)}</h4>
+            <p>${escapeHtml(formatSpecsLine(it))}${it.note ? ' • ' + escapeHtml(it.note) : ''}</p>
+          </div>
+          <div class="slide-price">${formatIQD(it.price)}<small>د.ع</small></div>
+        </div>`);
+
+      const all = [staticSlideHtml(STATIC_SLIDES[0])]
+        .concat(devSlides)
+        .concat([staticSlideHtml(STATIC_SLIDES[1]), staticSlideHtml(STATIC_SLIDES[2])]);
+
+      slideCount = all.length;
+      if (slideIndex >= slideCount) slideIndex = 0;
+      document.getElementById('slider-track').innerHTML = all.join('');
+      document.getElementById('slider-dots').innerHTML =
+        all.map(() => '<span class="s-dot"></span>').join('');
+      applySlide();
+    }
+
+    function applySlide() {
+      const track = document.getElementById('slider-track');
+      if (!track) return;
+      track.style.transform = `translateX(-${slideIndex * 100}%)`;
+      document.querySelectorAll('.s-dot').forEach((d, i) => d.classList.toggle('active', i === slideIndex));
+    }
+
     function startSlider() {
       stopSlider();
       sliderTimer = setInterval(() => {
-        const track = document.getElementById('slider-track');
-        const dots = document.querySelectorAll('.s-dot');
-        if (!track) return;
-        slideIndex = (slideIndex + 1) % 3;
-        track.style.transform = `translateX(-${slideIndex * 100}%)`;
-        dots.forEach((d, i) => d.classList.toggle('active', i === slideIndex));
+        slideIndex = (slideIndex + 1) % slideCount;
+        applySlide();
       }, 3000);
     }
 
@@ -878,10 +963,10 @@
       if (!isConfigured || !navigator.onLine) {
         appState.isOnline = false;
         updateNetBadge();
-        return;
+        return Promise.resolve();
       }
 
-      fetch(`${SCRIPT_URL}?action=getAll&t=${Date.now()}`, { cache: 'no-store' })
+      return fetch(`${SCRIPT_URL}?action=getAll&t=${Date.now()}`, { cache: 'no-store' })
         .then(res => res.json())
         .then(data => {
           if (data && data.status === 'success') {
@@ -910,43 +995,118 @@
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          config: { ...appState.config, officeName: OFFICE_NAME },
+          pin: adminSessionPin,
+          config: { ...appState.config, adminPin: adminSessionPin, officeName: OFFICE_NAME },
           prices: appState.prices
         })
       }).catch(() => {});
     }
 
-    function openAdminGate() {
-      const hasPin = Boolean(appState.config.adminPin);
+    // جلب حالة السيرفر للتحقق من وجود رمز أدمن (يمنع إنشاء رمز جديد بعد مسح بيانات التطبيق)
+    async function fetchServerState() {
+      const isConfigured = SCRIPT_URL && !SCRIPT_URL.includes('PUT_YOUR_SCRIPT_ID_HERE');
+      if (!isConfigured || !navigator.onLine) return null;
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 10000);
+        const res = await fetch(`${SCRIPT_URL}?action=getAll&t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(t);
+        const data = await res.json();
+        return data && data.status === 'success' ? data : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let adminGateBusy = false;
+
+    async function openAdminGate() {
       document.getElementById('input-admin-pin').value = '';
+
+      if (!appState.config.adminPin) {
+        if (adminGateBusy) return;
+        adminGateBusy = true;
+        showToast('جار التحقق...');
+        const data = await fetchServerState();
+        adminGateBusy = false;
+
+        if (!data) {
+          showToast('اتصل بالإنترنت للتحقق');
+          return;
+        }
+        if (Array.isArray(data.prices)) appState.prices = data.prices;
+        if (data.config && data.config.adminPin) {
+          appState.config = { ...data.config, officeName: OFFICE_NAME };
+        }
+        saveLocal();
+      }
+
+      const hasPin = Boolean(appState.config.adminPin);
       document.getElementById('auth-title').textContent = hasPin ? 'دخول الأدمن' : 'إعداد رمز الأدمن';
       document.getElementById('btn-auth-submit').textContent = hasPin ? 'دخول' : 'إنشاء';
       showScreen('screen-admin-auth');
     }
 
-    function submitAdminAuth() {
+    let adminSessionPin = '';
+
+    // التحقق من الرمز يتم على السيرفر ولا يُرسل الرمز إلى الأجهزة
+    async function verifyPinOnServer(pin) {
+      if (!navigator.onLine) return null;
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 10000);
+        const res = await fetch(`${SCRIPT_URL}?action=verify&pin=${encodeURIComponent(pin)}&t=${Date.now()}`, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(t);
+        const data = await res.json();
+        return data && data.status === 'success' ? data : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function submitAdminAuth() {
       const hasPin = Boolean(appState.config.adminPin);
       const pin = document.getElementById('input-admin-pin').value.trim();
 
+      if (!pin) {
+        showToast('أدخل رمز الدخول');
+        return;
+      }
+
       if (!hasPin) {
-        if (!pin) {
-          showToast('أدخل رمز الدخول');
-          return;
-        }
         appState.config = {
           officeName: OFFICE_NAME,
-          adminPin: pin,
+          adminPin: 'SET',
           lastUpdated: new Date().toISOString()
         };
+        adminSessionPin = pin;
         backgroundSyncSilent();
         openAdminDashboard();
-      } else {
-        if (pin !== String(appState.config.adminPin)) {
-          showToast('الرمز غير صحيح');
-          return;
-        }
-        openAdminDashboard();
+        return;
       }
+
+      showToast('جار التحقق...');
+      const data = await verifyPinOnServer(pin);
+      if (!data) {
+        showToast('اتصل بالإنترنت للدخول');
+        return;
+      }
+      if (data.locked) {
+        showToast('محاولات كثيرة، حاول لاحقاً');
+        return;
+      }
+      if (!data.valid) {
+        showToast('الرمز غير صحيح');
+        return;
+      }
+
+      adminSessionPin = pin;
+      const st = await fetchServerState();
+      if (st && Array.isArray(st.prices)) {
+        appState.prices = st.prices;
+        saveLocal();
+      }
+      openAdminDashboard();
     }
 
     function openAdminDashboard() {
@@ -986,6 +1146,7 @@
     }
 
     function renderUserList() {
+      renderSlider();
       const q = (document.getElementById('user-search-input').value || '').trim().toLowerCase();
       const filtered = appState.prices.filter(item => matchesQuery(item, q));
       document.getElementById('user-count').textContent = `${filtered.length} جهاز`;
@@ -1254,7 +1415,25 @@
         .replace(/"/g, '&quot;');
     }
 
-    window.addEventListener('DOMContentLoaded', () => syncInBackground());
+    const PREP_KEY = 'ghadeer_last_prepare';
+
+    // نافذة "جار التجهيز" مرة واحدة كل 24 ساعة لجلب الأسعار
+    function runStartup() {
+      let last = 0;
+      try { last = Number(localStorage.getItem(PREP_KEY)) || 0; } catch (e) {}
+      if (Date.now() - last < 24 * 60 * 60 * 1000) {
+        syncInBackground();
+        return;
+      }
+      const ov = document.getElementById('prep-overlay');
+      ov.classList.add('show');
+      try { localStorage.setItem(PREP_KEY, String(Date.now())); } catch (e) {}
+      const hide = () => ov.classList.remove('show');
+      const t = setTimeout(hide, 8000);
+      syncInBackground().then(() => setTimeout(() => { clearTimeout(t); hide(); }, 700));
+    }
+
+    window.addEventListener('DOMContentLoaded', runStartup);
     window.addEventListener('online', () => { appState.isOnline = true; updateNetBadge(); syncInBackground(); });
     window.addEventListener('offline', () => { appState.isOnline = false; updateNetBadge(); });
   </script>
