@@ -512,43 +512,77 @@
       font-weight: 600;
     }
 
-    /* قالب التصدير */
+    /* قالب التصدير (ورقة A4) */
     #printable-sheet-wrapper {
       position: fixed;
       left: -9999px;
       top: 0;
-      width: 960px;
       background: #ffffff;
-      color: #0f172a;
-      padding: 26px;
       direction: rtl;
       z-index: -1;
     }
-    .sheet-header {
+    .sheet-page {
+      background: #ffffff;
+      color: #0f172a;
+      padding: 24px;
+      overflow: hidden;
+      direction: rtl;
+    }
+    .sp-head {
+      height: 52px;
+      margin-bottom: 8px;
       text-align: center;
-      border-bottom: 2px solid #0f172a;
-      padding-bottom: 10px;
-      margin-bottom: 16px;
+      border-bottom: 2px solid #bcd0f5;
     }
-    .sheet-header h2 { font-size: 24px; font-weight: 800; }
-    .sheet-header p { font-size: 13px; color: #64748b; margin-top: 4px; }
-    .sheet-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    .sheet-table th, .sheet-table td {
-      border: 1px solid #cbd5e1;
-      padding: 8px 9px;
+    .sp-head h2 { font-size: 20px; line-height: 30px; font-weight: 800; }
+    .sp-head p { font-size: 12px; line-height: 18px; color: #64748b; }
+    .sp-band { display: grid; gap: 10px; margin-bottom: 14px; }
+    .sp-block { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+    .sp-block tr { height: 26px; }
+    .sp-block th, .sp-block td {
+      padding: 0 5px;
       text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 1px solid #d5deee;
     }
-    .sheet-table th {
-      background: #dbe7fb;
-      color: #1e3a8a;
+    .sp-block th.sp-brand { height: 30px; background: #dbe7fb; color: #1e3a8a; font-size: 14px; font-weight: 800; border-color: #bcd0f5; }
+    .sp-block th.sp-sub { height: 24px; background: #fff7d6; color: #7a5b00; font-size: 11px; font-weight: 700; }
+    .sp-block td.m { text-align: right; font-weight: 700; background: #f6f9ff; }
+    .sp-block td.s { direction: ltr; background: #fffcee; }
+    .sp-block td.p { font-weight: 800; color: #047857; background: #f0fbf5; }
+    .sp-block tbody tr:nth-child(even) td.m { background: #e9f0fd; }
+    .sp-block tbody tr:nth-child(even) td.s { background: #fff6d6; }
+    .sp-block tbody tr:nth-child(even) td.p { background: #e0f5ea; }
+
+    /* اختيار وضع الورقة */
+    .orient-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 150;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .orient-overlay.show { display: flex; }
+    .orient-box { width: 100%; max-width: 340px; padding: 20px 18px; }
+    .orient-box h3 { text-align: center; font-size: 16px; font-weight: 800; margin-bottom: 14px; }
+    .orient-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+    .orient-opt {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 14px 6px;
+      font-size: 14px;
       font-weight: 800;
+      cursor: pointer;
+      color: var(--text);
     }
-    .sheet-table tr:nth-child(odd) td { background: #f6f9ff; }
-    .sheet-table tr:nth-child(even) td { background: #fffbe9; }
+    .orient-opt span { display: block; font-size: 26px; margin-bottom: 4px; }
+    .orient-opt:active { transform: scale(0.97); }
 
     /* جار التجهيز */
     .prep-overlay {
@@ -675,9 +709,9 @@
       </div>
 
       <div class="export-bar">
-        <button class="export-btn" onclick="exportToExcel()">📊 Excel</button>
-        <button class="export-btn" onclick="exportToImage()">🖼️ صورة</button>
-        <button class="export-btn" onclick="exportToPDF()">📄 PDF</button>
+        <button class="export-btn" onclick="chooseExport('excel')">📊 Excel</button>
+        <button class="export-btn" onclick="chooseExport('image')">🖼️ صورة</button>
+        <button class="export-btn" onclick="chooseExport('pdf')">📄 PDF</button>
       </div>
 
       <div id="admin-search-wrap" class="search-wrap">
@@ -783,29 +817,20 @@
 
   </div>
 
-  <!-- قالب التصدير -->
-  <div id="printable-sheet-wrapper">
-    <div class="sheet-header">
-      <h2 id="sheet-office-title">مكتب الغدير فون</h2>
-      <p id="sheet-date-info"></p>
-    </div>
-    <table class="sheet-table">
-      <thead>
-        <tr>
-          <th>الشركة</th>
-          <th>النوع</th>
-          <th>اسم الجهاز</th>
-          <th>الرام</th>
-          <th>الذاكرة</th>
-          <th>السعر (دينار)</th>
-          <th>ملاحظة</th>
-        </tr>
-      </thead>
-      <tbody id="sheet-table-body"></tbody>
-    </table>
-  </div>
+  <div id="printable-sheet-wrapper"></div>
 
   <div id="toast" class="toast"></div>
+
+  <div id="orient-overlay" class="orient-overlay" onclick="if(event.target===this)closeOrient()">
+    <div class="orient-box card">
+      <h3>اختر وضع الورقة</h3>
+      <div class="orient-opts">
+        <button class="orient-opt" onclick="runExport('portrait')"><span>📄</span>عمودي</button>
+        <button class="orient-opt" onclick="runExport('landscape')"><span>🗒️</span>أفقي</button>
+      </div>
+      <button class="btn btn-ghost" onclick="closeOrient()">إلغاء</button>
+    </div>
+  </div>
 
   <div id="prep-overlay" class="prep-overlay">
     <div class="prep-box card">
@@ -1294,58 +1319,197 @@
       document.getElementById('btn-save-item').textContent = 'إضافة';
     }
 
-    function buildPrintableTable() {
-      document.getElementById('sheet-office-title').textContent = OFFICE_NAME;
-      const d = new Date();
-      document.getElementById('sheet-date-info').textContent =
-        `${d.getFullYear()} / ${d.getMonth() + 1} / ${d.getDate()}`;
+    const PAGE = {
+      portrait:  { w: 794,  h: 1123, per: 3, pdf: 'p' },
+      landscape: { w: 1123, h: 794,  per: 4, pdf: 'l' }
+    };
+    const SP = { pad: 24, head: 60, brandHead: 54, row: 27, gap: 14, safety: 10 };
+    let pendingExport = null;
 
-      document.getElementById('sheet-table-body').innerHTML = appState.prices.map(item => `
-        <tr>
-          <td>${escapeHtml(item.brand)}</td>
-          <td>${escapeHtml(item.deviceType || 'Phone')}</td>
-          <td>${escapeHtml(item.model)}</td>
-          <td>${escapeHtml(item.ram || '—')}</td>
-          <td>${escapeHtml(item.storage || '—')}</td>
-          <td>${formatIQD(item.price)}</td>
-          <td>${escapeHtml(item.note || '—')}</td>
-        </tr>
-      `).join('');
+    function chooseExport(kind) {
+      if (!appState.prices.length) {
+        showToast('لا توجد أجهزة');
+        return;
+      }
+      pendingExport = kind;
+      document.getElementById('orient-overlay').classList.add('show');
     }
 
-    function exportToExcel() {
-      const rowsHtml = appState.prices.map(item => `
-        <tr>
-          <td>${escapeHtml(item.brand)}</td>
-          <td>${escapeHtml(item.deviceType || 'Phone')}</td>
-          <td>${escapeHtml(item.model)}</td>
-          <td>${escapeHtml(item.ram || '')}</td>
-          <td>${escapeHtml(item.storage || '')}</td>
-          <td>${Math.round(Number(item.price) || 0)}</td>
-          <td>${escapeHtml(item.note || '')}</td>
-        </tr>
-      `).join('');
+    function closeOrient() {
+      document.getElementById('orient-overlay').classList.remove('show');
+    }
+
+    function runExport(orient) {
+      const kind = pendingExport;
+      closeOrient();
+      if (kind === 'excel') exportToExcel(orient);
+      else if (kind === 'image') exportToImage(orient);
+      else if (kind === 'pdf') exportToPDF(orient);
+    }
+
+    function groupByBrand() {
+      const m = new Map();
+      appState.prices.forEach(it => {
+        const b = String(it.brand || 'أخرى').trim() || 'أخرى';
+        if (!m.has(b)) m.set(b, []);
+        m.get(b).push(it);
+      });
+      return Array.from(m, ([name, items]) => ({ name, items }));
+    }
+
+    // مثال: ذاكرة 256 + رام 8  ->  256/8
+    function specText(it) {
+      const st = String(it.storage || '').replace('ذاكرة', '').trim();
+      const rm = String(it.ram || '').replace('رام', '').trim();
+      return [st, rm].filter(v => v && v !== '—').join('/') || '—';
+    }
+
+    function todayText() {
+      const d = new Date();
+      return `${d.getFullYear()} / ${d.getMonth() + 1} / ${d.getDate()}`;
+    }
+
+    // كل شركة عمود مستقل، والشركات في أشرطة (3 عمودي / 4 أفقي)، وتنتقل لورقة جديدة عند الامتلاء
+    function paginateBrands(brands, orient) {
+      const cfg = PAGE[orient];
+      const avail = cfg.h - 2 * SP.pad - SP.head - SP.safety;
+      let cur = { segs: [], used: 0 };
+      const pages = [cur];
+
+      for (let i = 0; i < brands.length; i += cfg.per) {
+        const band = brands.slice(i, i + cfg.per);
+        const total = Math.max(...band.map(b => b.items.length), 1);
+        let offset = 0;
+        while (offset < total) {
+          const fit = Math.floor((avail - cur.used - SP.brandHead - SP.gap) / SP.row);
+          const need = Math.min(2, total - offset);
+          if (fit < need && cur.segs.length > 0) {
+            cur = { segs: [], used: 0 };
+            pages.push(cur);
+            continue;
+          }
+          const rows = Math.max(1, Math.min(fit, total - offset));
+          cur.segs.push({ band, offset, rows });
+          cur.used += SP.brandHead + rows * SP.row + SP.gap;
+          offset += rows;
+        }
+      }
+      return pages;
+    }
+
+    function blockHtml(b, offset, rows) {
+      let body = '';
+      for (let r = 0; r < rows; r++) {
+        const it = b.items[offset + r];
+        body += it
+          ? `<tr><td class="m">${escapeHtml(it.model)}</td><td class="s">${escapeHtml(specText(it))}</td><td class="p">${formatIQD(it.price)}</td></tr>`
+          : `<tr><td class="m"></td><td class="s"></td><td class="p"></td></tr>`;
+      }
+      return `<table class="sp-block">
+        <colgroup><col style="width:38%"><col style="width:31%"><col style="width:31%"></colgroup>
+        <thead>
+          <tr><th colspan="3" class="sp-brand">${escapeHtml(b.name)}${offset > 0 ? ' (تابع)' : ''}</th></tr>
+          <tr><th class="sp-sub">الجهاز</th><th class="sp-sub">الذاكرة / الرام</th><th class="sp-sub">السعر</th></tr>
+        </thead>
+        <tbody>${body}</tbody>
+      </table>`;
+    }
+
+    function renderPages(orient) {
+      const cfg = PAGE[orient];
+      const wrap = document.getElementById('printable-sheet-wrapper');
+      const pages = paginateBrands(groupByBrand(), orient);
+      const date = todayText();
+
+      wrap.style.width = cfg.w + 'px';
+      wrap.innerHTML = pages.map(pg => `
+        <div class="sheet-page" style="width:${cfg.w}px;height:${cfg.h}px;">
+          <div class="sp-head"><h2>${OFFICE_NAME}</h2><p>${date}</p></div>
+          ${pg.segs.map(sg => `
+            <div class="sp-band" style="grid-template-columns:repeat(${cfg.per}, minmax(0, 1fr));">
+              ${sg.band.map(b => blockHtml(b, sg.offset, sg.rows)).join('')}
+            </div>`).join('')}
+        </div>`).join('');
+      return Array.from(wrap.querySelectorAll('.sheet-page'));
+    }
+
+    function exportToExcel(orient) {
+      const per = PAGE[orient].per;
+      const brands = groupByBrand();
+      const cols = per * 4 - 1;
+      let rows = `<tr><th colspan="${cols}" class="t">${OFFICE_NAME} — ${todayText()}</th></tr>
+                  <tr><td class="sp" colspan="${cols}"></td></tr>`;
+
+      for (let i = 0; i < brands.length; i += per) {
+        const band = brands.slice(i, i + per);
+        const total = Math.max(...band.map(b => b.items.length), 1);
+        let h1 = '', h2 = '';
+        for (let k = 0; k < per; k++) {
+          const b = band[k];
+          if (b) {
+            h1 += `<th colspan="3" class="b">${escapeHtml(b.name)}</th>`;
+            h2 += `<th class="u">الجهاز</th><th class="u">الذاكرة/الرام</th><th class="u">السعر</th>`;
+          } else {
+            h1 += `<td class="sp" colspan="3"></td>`;
+            h2 += `<td class="sp" colspan="3"></td>`;
+          }
+          if (k < per - 1) { h1 += '<td class="sp"></td>'; h2 += '<td class="sp"></td>'; }
+        }
+        rows += `<tr>${h1}</tr><tr>${h2}</tr>`;
+
+        for (let r = 0; r < total; r++) {
+          let tr = '';
+          for (let k = 0; k < per; k++) {
+            const b = band[k];
+            const it = b && b.items[r];
+            if (b) {
+              tr += it
+                ? `<td class="m">${escapeHtml(it.model)}</td><td class="s" style="mso-number-format:'@'">${escapeHtml(specText(it))}</td><td class="p" style="mso-number-format:'#,##0'">${Math.round(Number(it.price) || 0)}</td>`
+                : `<td class="m"></td><td class="s"></td><td class="p"></td>`;
+            } else {
+              tr += `<td class="sp" colspan="3"></td>`;
+            }
+            if (k < per - 1) tr += '<td class="sp"></td>';
+          }
+          rows += `<tr>${tr}</tr>`;
+        }
+        rows += `<tr><td class="sp" colspan="${cols}"></td></tr>`;
+      }
+
+      let colgroup = '';
+      for (let k = 0; k < per; k++) {
+        colgroup += '<col style="width:120px"><col style="width:80px"><col style="width:80px">';
+        if (k < per - 1) colgroup += '<col style="width:18px">';
+      }
+
+      const orientName = orient === 'landscape' ? 'landscape' : 'portrait';
+      const mso = '<' + '!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>'
+        + '<x:Name>الأسعار</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/><x:FitToPage/>'
+        + '<x:Print><x:FitHeight>0</x:FitHeight><x:PaperSizeIndex>9</x:PaperSizeIndex></x:Print>'
+        + '</x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->';
 
       const excelTemplate = `
         <html xmlns:o="urn:schemas-microsoft-com:office:office"
               xmlns:x="urn:schemas-microsoft-com:office:excel"
               xmlns="http://www.w3.org/TR/REC-html40">
-        <head><meta charset="UTF-8"></head>
+        <head><meta charset="UTF-8">
+        ${mso}
+        <style>
+          @page { mso-page-orientation: ${orientName}; margin: 0.4in; }
+          table { border-collapse: collapse; direction: rtl; font-family: Cairo, Arial; }
+          td, th { border: .5pt solid #d5deee; text-align: center; padding: 3px 6px; font-size: 11pt; }
+          .t  { background: #dbe7fb; color: #1e3a8a; font-size: 15pt; font-weight: bold; border: .5pt solid #bcd0f5; }
+          .b  { background: #dbe7fb; color: #1e3a8a; font-size: 13pt; font-weight: bold; border: .5pt solid #bcd0f5; }
+          .u  { background: #fff7d6; color: #7a5b00; font-size: 10pt; font-weight: bold; }
+          .m  { background: #f6f9ff; font-weight: bold; text-align: right; }
+          .s  { background: #fffcee; direction: ltr; }
+          .p  { background: #f0fbf5; color: #047857; font-weight: bold; }
+          .sp { border: none; background: #ffffff; }
+        </style></head>
         <body>
-          <table border="1" style="border-collapse:collapse; direction:rtl; font-family:Cairo, Arial;">
-            <tr>
-              <th colspan="7" style="background:#0f172a; color:#ffffff; font-size:16px; padding:10px;">${OFFICE_NAME}</th>
-            </tr>
-            <tr style="background:#f1f5f9; font-weight:bold;">
-              <th>الشركة</th>
-              <th>النوع</th>
-              <th>اسم الجهاز</th>
-              <th>الرام</th>
-              <th>الذاكرة</th>
-              <th>السعر (دينار)</th>
-              <th>ملاحظة</th>
-            </tr>
-            ${rowsHtml}
+          <table>
+            <colgroup>${colgroup}</colgroup>
+            ${rows}
           </table>
         </body>
         </html>
@@ -1361,49 +1525,57 @@
       showToast('تم تنزيل Excel');
     }
 
-    async function exportToImage() {
-      buildPrintableTable();
-      const target = document.getElementById('printable-sheet-wrapper');
+    async function exportToImage(orient) {
+      showToast('جار التصدير...');
+      const wrap = document.getElementById('printable-sheet-wrapper');
       try {
-        const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#ffffff' });
+        const pages = renderPages(orient);
+        const canvases = [];
+        for (const el of pages) {
+          canvases.push(await html2canvas(el, { scale: 2, backgroundColor: '#ffffff' }));
+        }
+        const out = document.createElement('canvas');
+        out.width = canvases[0].width;
+        out.height = canvases.reduce((sum, c) => sum + c.height, 0);
+        const ctx = out.getContext('2d');
+        let y = 0;
+        canvases.forEach(c => { ctx.drawImage(c, 0, y); y += c.height; });
+
         const link = document.createElement('a');
         link.download = `${OFFICE_NAME}.png`;
-        link.href = canvas.toDataURL('image/png');
+        link.href = out.toDataURL('image/png');
         link.click();
         showToast('تم تنزيل الصورة');
       } catch (e) {
         showToast('تعذر التصدير');
+      } finally {
+        wrap.innerHTML = '';
       }
     }
 
-    async function exportToPDF() {
-      buildPrintableTable();
-      const target = document.getElementById('printable-sheet-wrapper');
+    async function exportToPDF(orient) {
+      showToast('جار التصدير...');
+      const wrap = document.getElementById('printable-sheet-wrapper');
       try {
-        const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#ffffff' });
-        const imgData = canvas.toDataURL('image/png');
+        const cfg = PAGE[orient];
+        const pages = renderPages(orient);
         const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF('p', 'mm', 'a4');
-        const w = pdf.internal.pageSize.getWidth() - 16;
-        const h = (canvas.height * w) / canvas.width;
-        const pageH = pdf.internal.pageSize.getHeight() - 16;
+        const pdf = new jsPDF(cfg.pdf, 'mm', 'a4');
+        const pw = pdf.internal.pageSize.getWidth();
+        const ph = pdf.internal.pageSize.getHeight();
 
-        let left = h;
-        let pos = 8;
-        pdf.addImage(imgData, 'PNG', 8, pos, w, h);
-        left -= pageH;
-
-        while (left > 0) {
-          pos = left - h + 8;
-          pdf.addPage();
-          pdf.addImage(imgData, 'PNG', 8, pos, w, h);
-          left -= pageH;
+        for (let i = 0; i < pages.length; i++) {
+          const canvas = await html2canvas(pages[i], { scale: 2, backgroundColor: '#ffffff' });
+          if (i > 0) pdf.addPage('a4', cfg.pdf);
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pw, ph);
         }
 
         pdf.save(`${OFFICE_NAME}.pdf`);
         showToast('تم تنزيل PDF');
       } catch (e) {
         showToast('تعذر التصدير');
+      } finally {
+        wrap.innerHTML = '';
       }
     }
 
